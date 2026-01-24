@@ -84,8 +84,11 @@ export default function AddCarPage() {
     }
 
     if (status === "loading") {
-        return <p>Loading...</p>;
-    }
+        return (
+            <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+            </div>
+        );    }
 
     if (status === "unauthenticated") {
         router.push("/login");
@@ -221,7 +224,7 @@ export default function AddCarPage() {
                         disabled={loading}
                     />
 
-                    <Button type="submit" disabled={loading} className="w-full">
+                    <Button type="submit" disabled={loading} className="w-full cursor-pointer">
                         {loading ? "Adding..." : "Add Car Listing"}
                     </Button>
                 </form>

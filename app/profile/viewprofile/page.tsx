@@ -54,8 +54,12 @@ export default function ViewProfile() {
         fetchProfile();
     }, [status, router]);
 
-    if(loading) {
-        return <div className="flex items-center justify-center h-screen">Loading...</div>;
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+            </div>
+        );
     }
     
     if(error) {

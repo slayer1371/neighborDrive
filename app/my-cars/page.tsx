@@ -77,13 +77,20 @@ export default function MyCarsPage() {
     }
 
     if (loading) {
-        return <div className="flex items-center justify-center h-screen">Loading...</div>;
+        return (
+            <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+            </div>
+        );
     }
+
     return (
+        <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 py-8 px-4 md:px-8">
+
         <div className="max-w-6xl mx-auto mt-10 px-4">
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-3xl font-bold">My Cars</h1>
-                <Button onClick={() => router.push("/user-add-car-listing")}>
+                <Button onClick={() => router.push("/user-add-car-listing")} className="cursor-pointer">
                     Add New Car
                 </Button>
             </div>
@@ -92,7 +99,7 @@ export default function MyCarsPage() {
             {cars.length === 0 ? (
                 <Card className="p-8 text-center">
                     <p className="text-gray-500 mb-4">No cars listed yet</p>
-                    <Button onClick={() => router.push("/user-add-car-listing")}>
+                    <Button onClick={() => router.push("/user-add-car-listing")} className="cursor-pointer">
                         Add Your First Car
                     </Button>
                 </Card>
@@ -103,7 +110,7 @@ export default function MyCarsPage() {
                             {car.images.length > 0 && (
                                 <Image src={car.images[0].imageUrl} 
                                     alt={`${car.make} ${car.model}`} 
-                                    className="w-autoobject-cover"
+                                    className="w-auto object-cover"
                                     width={400}
                                     height={192}
                                 />
@@ -119,7 +126,7 @@ export default function MyCarsPage() {
                                     <p><span className="font-semibold">Color:</span> {car.color}</p>
                                     <p><span className="font-semibold">Fuel Type:</span> {car.fuelType}</p>
                                     <p><span className="font-semibold">Transmission:</span> {car.transmission}</p>
-                                    <p><span className="font-semibold">Mileage:</span> {car.mileage} km</p>
+                                    <p><span className="font-semibold">Mileage:</span> {car.mileage} mile/gallon</p>
                                     <p><span className="font-semibold">Capacity:</span> {car.capacity} seats</p>
                                     <p className="text-lg font-bold text-green-600 mt-2">
                                         ${car.pricePerDay}/day
@@ -152,7 +159,7 @@ export default function MyCarsPage() {
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    className="flex-1"
+                                    className="flex-1 cursor-pointer"
                                     onClick={() => router.push(`/my-cars/${car.id}`)}
                                 >
                                     Edit
@@ -160,7 +167,7 @@ export default function MyCarsPage() {
                                 <Button
                                     variant="destructive"
                                     size="sm"
-                                    className="flex-1"
+                                    className="flex-1 cursor-pointer"
                                     onClick={() => handleDelete(car.id)}
                                 >
                                     Delete
@@ -174,6 +181,7 @@ export default function MyCarsPage() {
             )
             }
 
+        </div>
         </div>
     )
 }

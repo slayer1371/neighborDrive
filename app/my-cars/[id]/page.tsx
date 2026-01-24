@@ -161,7 +161,11 @@ export default function CarDetailPage({ params }: { params: Promise<{ id: string
     };
 
     if (loading) {
-        return <div className="flex items-center justify-center h-screen">Loading...</div>;
+        return (
+            <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+            </div>
+        );
     }
 
     if (!car) {
@@ -177,8 +181,8 @@ export default function CarDetailPage({ params }: { params: Promise<{ id: string
                 <div className="flex gap-2">
                     {!isEditing && (
                         <>
-                            <Button onClick={() => setIsEditing(true)}>Edit</Button>
-                            <Button variant="destructive" onClick={handleDelete}>Delete</Button>
+                            <Button className="cursor-pointer" onClick={() => setIsEditing(true)}>Edit</Button>
+                            <Button variant="destructive" className="cursor-pointer" onClick={handleDelete}>Delete</Button>
                         </>
                     )}
                 </div>
@@ -342,7 +346,7 @@ export default function CarDetailPage({ params }: { params: Promise<{ id: string
                             <Button 
                                 onClick={handleSave} 
                                 disabled={isSaving}
-                                className="flex-1"
+                                className="flex-1 cursor-pointer"
                             >
                                 {isSaving ? "Saving..." : "Save Changes"}
                             </Button>
@@ -350,7 +354,7 @@ export default function CarDetailPage({ params }: { params: Promise<{ id: string
                                 variant="outline" 
                                 onClick={() => setIsEditing(false)}
                                 disabled={isSaving}
-                                className="flex-1"
+                                className="flex-1 cursor-pointer"
                             >
                                 Cancel
                             </Button>
