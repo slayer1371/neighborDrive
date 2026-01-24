@@ -2,23 +2,12 @@
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { UserProfile } from "@/types";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-interface UserProfile {
-    id: string;
-    name: string;
-    email: string; 
-    phone?: string;
-    bio?: string;
-    licenseNumber?: string;
-    licenseExpiry?: string;
-    image?: string;
-    createdAt: string;
-    updatedAt: string;
-}
 
 export default function ViewProfile() {
     const {data: session, status} = useSession();

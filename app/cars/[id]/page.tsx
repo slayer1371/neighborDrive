@@ -21,41 +21,43 @@ import {
     Check,
 } from 'lucide-react';
 import { BookingForm } from '@/components/booking-form';
+import { PaymentForm } from '@/components/payment-form';
+import { CarDetail } from '@/types';
 
-interface CarDetail {
-    id: string;
-    make: string;
-    model: string;
-    year: number;
-    licensePlate: string;
-    vin: string;
-    color: string;
-    fuelType: string;
-    transmission: string;
-    mileage: number;
-    pricePerDay: number;
-    capacity: number;
-    features: string[];
-    description?: string;
-    images: { id: string; imageUrl: string }[];
-    owner: {
-        id: string;
-        name: string | null;
-        image: string | null;
-        bio?: string;
-    };
-    reviews: Array<{
-        id: string;
-        rating: number;
-        title?: string;
-        comment?: string;
-        author: { name: string | null };
-        createdAt: string;
-    }>;
-    isAvailable: boolean;
-    createdAt: string;
-    updatedAt: string;
-}
+// interface CarDetail {
+//     id: string;
+//     make: string;
+//     model: string;
+//     year: number;
+//     licensePlate: string;
+//     vin: string;
+//     color: string;
+//     fuelType: string;
+//     transmission: string;
+//     mileage: number;
+//     pricePerDay: number;
+//     capacity: number;
+//     features: string[];
+//     description?: string;
+//     images: { id: string; imageUrl: string }[];
+//     owner: {
+//         id: string;
+//         name: string | null;
+//         image: string | null;
+//         bio?: string;
+//     };
+//     reviews: Array<{
+//         id: string;
+//         rating: number;
+//         title?: string;
+//         comment?: string;
+//         author: { name: string | null };
+//         createdAt: string;
+//     }>;
+//     isAvailable: boolean;
+//     createdAt: string;
+//     updatedAt: string;
+// }
 
 export default function CarDetailPage() {
     const params = useParams();
@@ -68,6 +70,9 @@ export default function CarDetailPage() {
     const [isFavorited, setIsFavorited] = useState(false);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [showBookingForm, setShowBookingForm] = useState(false);
+    const [showPaymentForm, setShowPaymentForm] = useState(false);
+    const [bookedRentalId, setBookedRentalId] = useState<string | null>(null);
+    const [bookingTotal, setBookingTotal] = useState(0);
 
     useEffect(() => {
         const fetchCarDetail = async () => {
@@ -96,7 +101,7 @@ export default function CarDetailPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 flex items-center justify-center">
+            <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 flex items-center justify-center">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
             </div>
         );
@@ -104,11 +109,11 @@ export default function CarDetailPage() {
 
     if (error || !car) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 py-8 px-4">
+            <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 py-8 px-4">
                 <div className="max-w-4xl mx-auto">
                     <Card className="p-8 bg-red-50 border-red-200">
                         <div className="flex items-start gap-3">
-                            <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+                            <AlertCircle className="w-6 h-6 text-red-600 shrink-0 mt-0.5" />
                             <div>
                                 <p className="text-red-900 font-semibold">Error</p>
                                 <p className="text-red-700 text-sm mt-1">{error || 'Car not found'}</p>
@@ -135,7 +140,7 @@ export default function CarDetailPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 py-8 px-4 md:px-8">
+        <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 py-8 px-4 md:px-8">
             <div className="max-w-6xl mx-auto">
                 {/* Header with back button */}
                 <div className="mb-6">
@@ -282,7 +287,7 @@ export default function CarDetailPage() {
                                             key={feature}
                                             className="flex items-center gap-2 p-3 bg-green-50 rounded-lg"
                                         >
-                                            <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
+                                            <Check className="w-5 h-5 text-green-600 shrink-0" />
                                             <span className="text-gray-700 font-medium">{feature}</span>
                                         </div>
                                     ))}
@@ -424,17 +429,32 @@ export default function CarDetailPage() {
                             {/* Booking Button */}
                             {car.isAvailable ? (
                                 showBookingForm ? (
+                                    <>
                                     <BookingForm
                                         carId={car.id}
                                         pricePerDay={car.pricePerDay}
-                                        onSuccess={(rentalId) => {
-                                            router.push(`/booking/${rentalId}`);
-                                        }} /> 
+                                        onSuccess={(rentalId, totalPrice) => {
+                                            setShowBookingForm(false);
+                                            setShowPaymentForm(true);
+                                            setBookedRentalId(rentalId);
+                                            setBookingTotal(totalPrice);
+                                        }} 
+                                    /> 
+                                    </>
+                                    ) : showPaymentForm ? (
+                                        <PaymentForm
+                                            rentalId={bookedRentalId!}
+                                            amount={bookingTotal}
+                                            carName={`${car.year} ${car.make} ${car.model}`}
+                                            onSuccess={() => {
+                                            router.push(`/booking/${bookedRentalId}`);
+                                            }}
+                                        />
                                     ) : (
-                                            <Button
-                                    onClick={() => setShowBookingForm(true)}
-                                    className="w-full bg-linear-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white h-12 text-base cursor-pointer"
-                                >
+                                        <Button
+                                            onClick={() => setShowBookingForm(true)}
+                                            className="w-full bg-linear-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white h-12 text-base cursor-pointer"
+                                        >
                                     <Calendar className="w-4 h-4 mr-2" />
                                     Book Now
                                 </Button>

@@ -8,10 +8,16 @@ import { Car, Shield, TrendingUp, Zap, Users, CheckCircle2 } from "lucide-react"
 
 export default function Home() {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
 
+  if(status === "loading" ){
+        return <div className = "min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500" >
+        </div>
+      </div>
+    }
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50">
+    <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50">
       {/* Hero Section */}
       <div className="max-w-6xl mx-auto px-4 md:px-8 pt-20 pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -22,7 +28,7 @@ export default function Home() {
                 🚗 Peer-to-Peer Car Sharing
               </span>
               <h1 className="text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
-                Rent Cars From Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-rose-500">Neighbors</span>
+                Rent Cars From Your <span className="text-transparent bg-clip-text bg-linear-to-r from-orange-500 to-rose-500">Neighbors</span>
               </h1>
             </div>
             <p className="text-xl text-gray-700 leading-relaxed">
@@ -33,7 +39,7 @@ export default function Home() {
                 <>
                   <Button 
                     size="lg"
-                    className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+                    className="bg-linear-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
                     onClick={() => router.push("/cars")}
                   >
                     Browse Cars
@@ -51,7 +57,7 @@ export default function Home() {
                 <>
                   <Button 
                     size="lg"
-                    className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+                    className="bg-linear-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
                     onClick={() => router.push("/login")}
                   >
                     Get Started
@@ -71,11 +77,11 @@ export default function Home() {
 
           {/* Right: Visual */}
           <div className="relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-200 to-rose-200 rounded-3xl blur-2xl opacity-30"></div>
+            <div className="absolute inset-0 bg-linear-to-r from-orange-200 to-rose-200 rounded-3xl blur-2xl opacity-30"></div>
             <div className="relative bg-white rounded-3xl p-8 shadow-2xl border border-orange-100">
               <div className="space-y-6">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-rose-400 rounded-lg flex items-center justify-center text-white">
+                  <div className="w-12 h-12 bg-linear-to-br from-orange-400 to-rose-400 rounded-lg flex items-center justify-center text-white">
                     <Car className="w-6 h-6" />
                   </div>
                   <div>
@@ -84,7 +90,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-400 rounded-lg flex items-center justify-center text-white">
+                  <div className="w-12 h-12 bg-linear-to-br from-amber-400 to-orange-400 rounded-lg flex items-center justify-center text-white">
                     <Users className="w-6 h-6" />
                   </div>
                   <div>
@@ -93,7 +99,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-rose-400 to-pink-400 rounded-lg flex items-center justify-center text-white">
+                  <div className="w-12 h-12 bg-linear-to-br from-rose-400 to-pink-400 rounded-lg flex items-center justify-center text-white">
                     <Shield className="w-6 h-6" />
                   </div>
                   <div>
@@ -117,7 +123,7 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {/* For Renters */}
-            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-8 border border-blue-200">
+            <div className="bg-linear-to-br from-blue-50 to-cyan-50 rounded-2xl p-8 border border-blue-200">
               <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-white mb-4">
                 <span className="text-xl font-bold">1</span>
               </div>
@@ -141,7 +147,7 @@ export default function Home() {
               </ul>
             </div>
 
-            <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-8 border border-purple-200">
+            <div className="bg-linear-to-br from-purple-50 to-pink-50 rounded-2xl p-8 border border-purple-200">
               <div className="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center text-white mb-4">
                 <span className="text-xl font-bold">2</span>
               </div>
@@ -165,7 +171,7 @@ export default function Home() {
               </ul>
             </div>
 
-            <div className="bg-gradient-to-br from-teal-50 to-green-50 rounded-2xl p-8 border border-teal-200">
+            <div className="bg-linear-to-br from-teal-50 to-green-50 rounded-2xl p-8 border border-teal-200">
               <div className="w-12 h-12 bg-teal-500 rounded-lg flex items-center justify-center text-white mb-4">
                 <span className="text-xl font-bold">3</span>
               </div>
@@ -199,8 +205,8 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           {/* Feature 1 */}
           <div className="flex gap-6">
-            <div className="flex-shrink-0">
-              <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-gradient-to-br from-orange-400 to-rose-400 text-white">
+            <div className="shrink-0">
+              <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-linear-to-br from-orange-400 to-rose-400 text-white">
                 <TrendingUp className="h-6 w-6" />
               </div>
             </div>
@@ -214,8 +220,8 @@ export default function Home() {
 
           {/* Feature 2 */}
           <div className="flex gap-6">
-            <div className="flex-shrink-0">
-              <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-gradient-to-br from-blue-400 to-cyan-400 text-white">
+            <div className="shrink-0">
+              <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-linear-to-br from-blue-400 to-cyan-400 text-white">
                 <Zap className="h-6 w-6" />
               </div>
             </div>
@@ -229,8 +235,8 @@ export default function Home() {
 
           {/* Feature 3 */}
           <div className="flex gap-6">
-            <div className="flex-shrink-0">
-              <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-gradient-to-br from-purple-400 to-pink-400 text-white">
+            <div className="shrink-0">
+              <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-linear-to-br from-purple-400 to-pink-400 text-white">
                 <Shield className="h-6 w-6" />
               </div>
             </div>
@@ -244,8 +250,8 @@ export default function Home() {
 
           {/* Feature 4 */}
           <div className="flex gap-6">
-            <div className="flex-shrink-0">
-              <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-gradient-to-br from-amber-400 to-orange-400 text-white">
+            <div className="shrink-0">
+              <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-linear-to-br from-amber-400 to-orange-400 text-white">
                 <Users className="h-6 w-6" />
               </div>
             </div>
@@ -260,7 +266,7 @@ export default function Home() {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-gradient-to-r from-orange-500 via-rose-500 to-pink-500 py-16">
+      <div className="bg-linear-to-r from-orange-500 via-rose-500 to-pink-500 py-16">
         <div className="max-w-4xl mx-auto px-4 md:px-8 text-center">
           <h2 className="text-4xl font-bold text-white mb-4">Ready to Share or Rent?</h2>
           {/* <p className="text-xl text-white text-opacity-90 mb-8">
@@ -281,30 +287,6 @@ export default function Home() {
       <div className="text-center py-6 bg-gray-100 text-gray-600">
         <p>© 2026 NeighborDrive. All rights reserved.</p>
       </div>
-
-      {/* Footer Stats */}
-      {/* <div className="bg-gray-900 text-white py-12">
-        <div className="max-w-6xl mx-auto px-4 md:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div>
-              <p className="text-3xl font-bold text-orange-400">500+</p>
-              <p className="text-gray-400">Active Listings</p>
-            </div>
-            <div>
-              <p className="text-3xl font-bold text-rose-400">2K+</p>
-              <p className="text-gray-400">Happy Users</p>
-            </div>
-            <div>
-              <p className="text-3xl font-bold text-amber-400">$2M+</p>
-              <p className="text-gray-400">Earnings Shared</p>
-            </div>
-            <div>
-              <p className="text-3xl font-bold text-pink-400">99%</p>
-              <p className="text-gray-400">Satisfaction Rate</p>
-            </div>
-          </div>
-        </div>
-      </div> */}
     </div>
   );
 }

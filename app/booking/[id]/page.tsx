@@ -75,12 +75,14 @@ export default function BookingConfirmationPage() {
               <div>
                 <p className="text-sm text-gray-600 mb-1">Check-in</p>
                 <p className="font-semibold text-gray-900">
+                  <Calendar className="inline-block w-4 h-4 mr-1" />
                   {startDate.toLocaleDateString()}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Check-out</p>
                 <p className="font-semibold text-gray-900">
+                  <Calendar className="inline-block w-4 h-4 mr-1" />
                   {endDate.toLocaleDateString()}
                 </p>
               </div>

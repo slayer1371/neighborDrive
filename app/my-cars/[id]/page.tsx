@@ -3,31 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { CarListing } from "@/types";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-
-interface CarListing {
-    id: string;
-    make: string;
-    model: string;
-    year: number;
-    licensePlate: string;
-    vin: string;
-    color: string;
-    fuelType: string;
-    transmission: string;
-    mileage: number;
-    pricePerDay: number;
-    capacity: number;
-    features: string[];
-    description?: string;
-    ownerId: string;
-    createdAt: string;
-    updatedAt: string;
-    images: { id: string; imageUrl: string; altText?: string }[];
-}
 
 export default function CarDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const router = useRouter();
@@ -159,6 +139,13 @@ export default function CarDetailPage({ params }: { params: Promise<{ id: string
             setError((err as Error).message);
         }
     };
+
+    if(status === "loading" || !carId){
+        return <div className = "min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500" >
+        </div>
+      </div>
+    }
 
     if (loading) {
         return (

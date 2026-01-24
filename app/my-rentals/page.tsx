@@ -9,13 +9,21 @@ import { Calendar, DollarSign, Clock, MapPin, AlertCircle } from 'lucide-react';
 import Image from 'next/image';
 
 export default function MyRentalsPage() {
-  const { data: session } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [rentals, setRentals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Check auth status first - redirect if unauthenticated
   useEffect(() => {
-    if (!session?.user?.id) return;
+    if (status === 'unauthenticated') {
+      router.push('/login');
+    }
+  }, [status, router]);
+
+  // Only fetch rentals when authenticated
+  useEffect(() => {
+    if (status !== 'authenticated') return;
 
     const fetchRentals = async () => {
       try {
@@ -32,7 +40,7 @@ export default function MyRentalsPage() {
     };
 
     fetchRentals();
-  }, [session?.user?.id]);
+  }, [status]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -48,6 +56,10 @@ export default function MyRentalsPage() {
         return 'bg-gray-100 text-gray-800';
     }
   };
+
+  const handlePayment = (rentalId: string) => {
+    router.push(`/payments/${rentalId}`);
+  }
 
   const handleCancel = async (rentalId: string) => {
     if (!confirm('Are you sure you want to cancel this booking?')) return;
@@ -69,15 +81,18 @@ export default function MyRentalsPage() {
     }
   };
 
-  if (!session) {
+  // Wait for auth to be checked
+  if (status === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Card className="p-8 text-center">
-          <p className="text-gray-600 mb-4">Please sign in to view your rentals</p>
-          <Button onClick={() => router.push('/login')}>Sign In</Button>
-        </Card>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
       </div>
     );
+  }
+
+  // User will be redirected if unauthenticated, but show spinner while redirecting
+  if (status === 'unauthenticated') {
+    return null;
   }
 
   if (loading) {
@@ -172,6 +187,7 @@ export default function MyRentalsPage() {
                       <>
                         <Button 
                           size="sm"
+                          onClick={() => handlePayment(rental.id)}
                           className="bg-linear-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 cursor-pointer"
                         >
                           Complete Payment

@@ -2,48 +2,29 @@
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CarListing } from "@/types";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-
-interface CarListing {
-    id: string;
-    make: string;
-    model: string;
-    year: number;
-    licensePlate: string;
-    vin: string;
-    color: string;
-    fuelType: string;
-    transmission: string;
-    mileage: number;
-    pricePerDay: number;
-    capacity: number;
-    features: string[];
-    description?: string;
-    ownerId: string;
-    createdAt: string;
-    updatedAt: string;
-    images: { id: string; imageUrl: string }[];
-}
-
 export default function MyCarsPage() {
     const router = useRouter();
-    const {data : session, status} = useSession();
+    const { status } = useSession();
     const [cars, setCars] = useState<CarListing[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    // Check auth first
     useEffect(() => {
-        if(status === "unauthenticated"){
+        if (status === "unauthenticated") {
             router.push("/login");
-            return;
         }
+    }, [status, router]);
 
-        if(status !== "authenticated")
-            return;
+    // Fetch cars when authenticated
+    useEffect(() => {
+        if (status !== "authenticated") return;
 
         const fetchCars = async () => {
             try {
@@ -60,7 +41,7 @@ export default function MyCarsPage() {
             }
         }
         fetchCars();
-    }, [status, router])
+    }, [status])
 
     const handleDelete = async (carId: string) => {
         if (!confirm("Are you sure you want to delete this car listing?")) return;
@@ -76,7 +57,8 @@ export default function MyCarsPage() {
         }
     }
 
-    if (loading) {
+    // Wait for auth check
+    if (status === "loading") {
         return (
             <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 flex items-center justify-center">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
@@ -84,6 +66,19 @@ export default function MyCarsPage() {
         );
     }
 
+    // Redirect in progress
+    if (status === "unauthenticated") {
+        return null;
+    }
+
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+            </div>
+        );
+    }
+    
     return (
         <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 py-8 px-4 md:px-8">
 

@@ -5,13 +5,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 export default function CompleteProfilePage() {
     const router = useRouter();
-    const {data : session} = useSession();
+    const { status } = useSession();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (status === 'unauthenticated') {
+            router.push('/login');
+        }
+    }, [status, router]);
 
     const [formData, setFormData] = useState({
         name : "",
@@ -57,8 +63,16 @@ export default function CompleteProfilePage() {
 
     }
 
-    if(!session) {
-        return <div className="text-center">Loading ....</div>
+    if (status === 'loading') {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+            </div>
+        );
+    }
+
+    if (status === 'unauthenticated') {
+        return null;
     }
 
     return (

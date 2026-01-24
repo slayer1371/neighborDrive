@@ -7,28 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Search, SlidersHorizontal, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Car } from '@/types';
 
-interface Car {
-    id: string;
-    make: string;
-    model: string;
-    year: number;
-    color: string;
-    fuelType: string;
-    transmission: string;
-    mileage: number;
-    pricePerDay: number;
-    capacity: number;
-    features: string[];
-    description?: string;
-    images: { id: string; imageUrl: string }[];
-    owner: {
-        id: string;
-        name: string | null;
-        image: string | null;
-    };
-    reviews: Array<{ rating: number }>;
-}
 
 interface PaginationData {
     page: number;
@@ -115,7 +95,7 @@ export default function CarsPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 py-8 px-4 md:px-8">
+        <div className="min-h-screen bg-linear-to-br from-amber-50 via-orange-50 to-rose-50 py-8 px-4 md:px-8">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="mb-8">
