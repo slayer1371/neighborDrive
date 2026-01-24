@@ -1,0 +1,303 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?    @unique
+  emailVerified DateTime?
+  image         String?
+  phone         String?
+  bio           String?
+  licenseNumber String?    @unique
+  licenseExpiry DateTime?
+  
+  accounts      Account[]
+  sessions      Session[]
+  password      String?   // For credentials provider
+  
+  // Car listings (as owner)
+  carListings   CarListing[]
+  
+  // Rentals (as renter)
+  rentals       Rental[]
+  
+  // Reviews given
+  reviewsGiven  Review[] @relation("reviewAuthor")
+  
+  // Reviews received (for owners)
+  reviewsReceived Review[] @relation("reviewTarget")
+  
+  // Damage reports filed
+  damageReports DamageReport[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  refresh_token_expires_in Int?
+ 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+ 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+ 
+  @@id([identifier, token])
+}
+
+model CarListing {
+  id            String    @id @default(cuid())
+  ownerId       String
+  owner         User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  
+  // Car details
+  make          String    // e.g., Toyota
+  model         String    // e.g., Camry
+  year          Int
+  licensePlate  String    @unique
+  vin           String    @unique
+  color         String
+  fuelType      String    // Gas, Electric, Hybrid
+  transmission  String    // Manual, Automatic
+  mileage       Int
+  
+  // Rental details
+  pricePerDay   Float
+  capacity      Int       // Number of seats
+  features      String[]  // GPS, AUX, Sunroof, etc.
+  description   String?
+  
+  // Images
+  images        CarImage[]
+  
+  // Status
+  isAvailable   Boolean   @default(true)
+  
+  // Rentals
+  rentals       Rental[]
+  
+  // Reviews
+  reviews       Review[]
+  
+  // Damage reports
+  damageReports DamageReport[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model CarImage {
+  id            String    @id @default(cuid())
+  carListingId  String
+  carListing    CarListing @relation(fields: [carListingId], references: [id], onDelete: Cascade)
+  
+  imageUrl      String
+  altText       String?
+  
+  createdAt     DateTime  @default(now())
+}
+
+model Rental {
+  id            String    @id @default(cuid())
+  carListingId  String
+  carListing    CarListing @relation(fields: [carListingId], references: [id])
+  
+  renterId      String
+  renter        User      @relation(fields: [renterId], references: [id], onDelete: Cascade)
+  
+  startDate     DateTime
+  endDate       DateTime
+  totalPrice    Float
+  
+  // Status
+  status        RentalStatus @default(PENDING) // PENDING, ACTIVE, COMPLETED, CANCELLED
+  
+  // Damage reports
+  damageReports DamageReport[]
+  
+  // Review
+  review        Review?
+  
+  // Payment
+  payment       Payment?
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([carListingId])
+  @@index([renterId])
+}
+
+enum RentalStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model DamageReport {
+  id            String    @id @default(cuid())
+  rentalId      String
+  rental        Rental    @relation(fields: [rentalId], references: [id], onDelete: Cascade)
+  
+  reportedBy    String
+  reportedByUser User     @relation(fields: [reportedBy], references: [id])
+  
+  carListingId  String
+  car           CarListing @relation(fields: [carListingId], references: [id])
+  
+  // Damage details
+  description   String
+  severity      DamageSeverity // MINOR, MODERATE, SEVERE
+  location      String    // e.g., "Front bumper", "Left door"
+  
+  // AI Detection
+  aiDetected    Boolean   @default(false)
+  aiConfidence  Float?    // 0-1 confidence score
+  aiResult      String?   // JSON result from AI model
+  
+  // Images for damage detection
+  images        DamageImage[]
+  
+  // Status
+  status        DamageStatus @default(REPORTED) // REPORTED, REVIEWING, APPROVED, REJECTED, RESOLVED
+  
+  estimatedCost Float?
+  notes         String?
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([rentalId])
+  @@index([carListingId])
+}
+
+enum DamageSeverity {
+  MINOR
+  MODERATE
+  SEVERE
+}
+
+enum DamageStatus {
+  REPORTED
+  REVIEWING
+  APPROVED
+  REJECTED
+  RESOLVED
+}
+
+model DamageImage {
+  id            String    @id @default(cuid())
+  damageReportId String
+  damageReport  DamageReport @relation(fields: [damageReportId], references: [id], onDelete: Cascade)
+  
+  imageUrl      String
+  altText       String?
+  
+  // AI Analysis
+  aiLabels      String[]  // Labels detected by AI (e.g., ["scratch", "dent"])
+  
+  createdAt     DateTime  @default(now())
+}
+
+model Review {
+  id            String    @id @default(cuid())
+  
+  // Author (renter)
+  authorId      String
+  author        User      @relation("reviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  
+  // Target (owner)
+  targetId      String
+  target        User      @relation("reviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  
+  // Related rental
+  rentalId      String    @unique
+  rental        Rental    @relation(fields: [rentalId], references: [id], onDelete: Cascade)
+  
+  // Car being reviewed
+  carListingId  String
+  car           CarListing @relation(fields: [carListingId], references: [id])
+  
+  // Review content
+  rating        Int       // 1-5 stars
+  title         String?
+  comment       String?
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([authorId])
+  @@index([targetId])
+  @@index([carListingId])
+}
+
+model Payment {
+  id            String    @id @default(cuid())
+  rentalId      String    @unique
+  rental        Rental    @relation(fields: [rentalId], references: [id], onDelete: Cascade)
+  
+  amount        Float
+  currency      String    @default("USD")
+  
+  // Payment method
+  paymentMethod String    // credit_card, debit_card, paypal, etc.
+  
+  // Status
+  status        PaymentStatus @default(PENDING) // PENDING, COMPLETED, FAILED, REFUNDED
+  
+  // Transaction ID from payment processor
+  transactionId String?
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
