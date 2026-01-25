@@ -1,18 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { AlertCircle, Calendar, DollarSign } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 interface BookingFormProps {
   carId: string;
   pricePerDay: number;
-  onSuccess?: (rentalId: string) => void;
+  onSuccess?: (rentalId: string, totalPrice: number) => void;
 }
 
-export function BookingForm({ carId, pricePerDay, onSuccess }: BookingFormProps) {
+export function BookingForm({
+  carId,
+  pricePerDay,
+  onSuccess,
+}: BookingFormProps) {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,35 +27,43 @@ export function BookingForm({ carId, pricePerDay, onSuccess }: BookingFormProps)
     totalPrice: number;
   } | null>(null);
 
-  // Check availability when dates change
-  const checkAvailability = async () => {
-    if (!startDate || !endDate) return;
-
-    try {
-      setError(null);
-      const response = await fetch('/api/rentals/check-avail', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          carId,
-          startDate,
-          endDate,
-        }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        setError(data.error);
+  // Auto-check availability when dates change
+  useEffect(() => {
+    const checkAvailability = async () => {
+      if (!startDate || !endDate) {
         setAvailability(null);
         return;
       }
 
-      const data = await response.json();
-      setAvailability(data);
-    } catch (err) {
-      setError('Failed to check availability');
-    }
-  };
+      try {
+        setError(null);
+        const response = await fetch('/api/rentals/check-avail', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            carId,
+            startDate: new Date(startDate).toISOString(),
+            endDate: new Date(endDate).toISOString(),
+          }),
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          setError(data.error);
+          setAvailability(null);
+          return;
+        }
+
+        const data = await response.json();
+        setAvailability(data);
+      } catch (err) {
+        setError('Failed to check availability');
+        setAvailability(null);
+      }
+    };
+
+    checkAvailability();
+  }, [startDate, endDate, carId]);
 
   const handleBook = async () => {
     if (!availability?.isAvailable) {
@@ -68,8 +80,8 @@ export function BookingForm({ carId, pricePerDay, onSuccess }: BookingFormProps)
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           carId,
-          startDate,
-          endDate,
+          startDate: new Date(startDate).toISOString(),
+          endDate: new Date(endDate).toISOString(),
           totalPrice: availability.totalPrice,
         }),
       });
@@ -80,7 +92,7 @@ export function BookingForm({ carId, pricePerDay, onSuccess }: BookingFormProps)
       }
 
       const rental = await response.json();
-      onSuccess?.(rental.id);
+      onSuccess?.(rental.id, rental.totalPrice);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Booking failed');
     } finally {
@@ -89,10 +101,10 @@ export function BookingForm({ carId, pricePerDay, onSuccess }: BookingFormProps)
   };
 
   return (
-    <Card className="p-6 space-y-4">
-      <h3 className="text-lg font-bold">Reserve This Car</h3>
+    <Card className="p-4 space-y-3">
+      <h3 className="text-lg font-bold">Select Dates</h3>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Start Date
@@ -101,7 +113,7 @@ export function BookingForm({ carId, pricePerDay, onSuccess }: BookingFormProps)
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            onBlur={checkAvailability}
+            min={new Date().toISOString().split('T')[0]}
           />
         </div>
 
@@ -113,7 +125,7 @@ export function BookingForm({ carId, pricePerDay, onSuccess }: BookingFormProps)
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            onBlur={checkAvailability}
+            min={startDate || new Date().toISOString().split('T')[0]}
           />
         </div>
 
@@ -135,18 +147,15 @@ export function BookingForm({ carId, pricePerDay, onSuccess }: BookingFormProps)
             <div className="text-xs text-gray-500">
               ${pricePerDay}/day × {availability.days} days
             </div>
-            {!availability.isAvailable && (
-              <p className="text-sm text-red-600 font-medium">Not available for these dates</p>
-            )}
           </div>
         )}
 
         <Button
           onClick={handleBook}
           disabled={!availability?.isAvailable || loading}
-          className="w-full bg-linear-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 cursor-pointer"
+          className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
         >
-          {loading ? 'Booking...' : 'Confirm Booking'}
+          {loading ? 'Confirming...' : 'Confirm Booking'}
         </Button>
       </div>
     </Card>
