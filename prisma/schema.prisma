@@ -150,10 +150,10 @@ model Rental {
   startDate     DateTime
   endDate       DateTime
   totalPrice    Float
-  
+   
   // Status
   status        RentalStatus @default(PENDING) // PENDING, ACTIVE, COMPLETED, CANCELLED
-  
+  damageStatus  DamageStatus? // NONE, REPORTED, UNDER_REVIEW, RESOLVED
   // Damage reports
   damageReports DamageReport[]
   
