@@ -203,7 +203,11 @@ export default function MyRentalsPage() {
                       </>
                     )}
                     {rental.status === 'ACTIVE' && (
-                      <Button size="sm" variant="outline" className='cursor-pointer'>
+                      <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className='cursor-pointer'
+                      onClick={() => router.push(`/my-rentals/${rental.id}`)} >
                         View Details
                       </Button>
                     )}

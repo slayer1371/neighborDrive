@@ -24,41 +24,6 @@ import { BookingForm } from '@/components/booking-form';
 import { PaymentForm } from '@/components/payment-form';
 import { CarDetail } from '@/types';
 
-// interface CarDetail {
-//     id: string;
-//     make: string;
-//     model: string;
-//     year: number;
-//     licensePlate: string;
-//     vin: string;
-//     color: string;
-//     fuelType: string;
-//     transmission: string;
-//     mileage: number;
-//     pricePerDay: number;
-//     capacity: number;
-//     features: string[];
-//     description?: string;
-//     images: { id: string; imageUrl: string }[];
-//     owner: {
-//         id: string;
-//         name: string | null;
-//         image: string | null;
-//         bio?: string;
-//     };
-//     reviews: Array<{
-//         id: string;
-//         rating: number;
-//         title?: string;
-//         comment?: string;
-//         author: { name: string | null };
-//         createdAt: string;
-//     }>;
-//     isAvailable: boolean;
-//     createdAt: string;
-//     updatedAt: string;
-// }
-
 export default function CarDetailPage() {
     const params = useParams();
     const carId = params.id as string;
