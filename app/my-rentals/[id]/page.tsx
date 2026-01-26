@@ -244,33 +244,43 @@ export default function ViewRentalDetailsPage() {
                         </Card>
 
                         {/* Actions */}
-                        <div className="flex gap-4">
-                            {rental.status === 'PENDING' && (
-                                <Button 
-                                    onClick={() => router.push(`/payments/${rental.id}`)}
-                                    className="bg-linear-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 cursor-pointer"
-                                >
-                                    Complete Payment
-                                </Button>
-                            )}
-                            {rental.status === 'COMPLETED' && (
-                                <Button 
-                                    onClick={() => router.push(`/rentals/${rental.id}/review`)}
-                                    variant="outline"
-                                    className="cursor-pointer"
-                                >
-                                    Leave a Review
-                                </Button>
-                            )}
-                            {rental.status === 'ACTIVE' && (
-                                <Button 
-                                    onClick={() => router.push(`/rentals/${rental.id}/damage-report`)}
-                                    variant="outline"
-                                    className="cursor-pointer"
-                                >
-                                    Report Damage
-                                </Button>
-                            )}
+                        <div className="flex flex-col gap-4">
+                            <div className="flex gap-4">
+                                {rental.status === 'PENDING' && (
+                                    <Button 
+                                        onClick={() => router.push(`/payments/${rental.id}`)}
+                                        className="bg-linear-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 cursor-pointer"
+                                    >
+                                        Complete Payment
+                                    </Button>
+                                )}
+                                {rental.status === 'COMPLETED' && (
+                                    <Button 
+                                        onClick={() => router.push(`/rentals/${rental.id}/review`)}
+                                        variant="outline"
+                                        className="cursor-pointer"
+                                    >
+                                        Leave a Review
+                                    </Button>
+                                )}
+                                {rental.status === 'ACTIVE' && (
+                                    <Button 
+                                        onClick={() => router.push(`/rentals/${rental.id}/damage-report`)}
+                                        variant="outline"
+                                        className="cursor-pointer"
+                                    >
+                                        Report Damage
+                                    </Button>
+                                )}
+                            </div>
+                            
+                            {/* View Damage Reports Button */}
+                            <Button 
+                                onClick={() => router.push(`/renter/damage-reports`)}
+                                className="bg-blue-500 hover:bg-blue-600 text-white cursor-pointer"
+                            >
+                                View My Damage Reports
+                            </Button>
                         </div>
                     </div>
                 ) : (
