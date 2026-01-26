@@ -27,7 +27,16 @@ export async function GET(
     const damageReport = await prisma.damageReport.findUnique({
       where: { id: reportId },
       include: {
-        rental: { include: { carListing: true } },
+        rental: {
+          include: {
+            renter: {
+              select: { id: true, name: true, email: true, image: true },
+            },
+            carListing: {
+              select: { id: true, ownerId: true },
+            },
+          },
+        },
         reportedByUser: {
           select: { id: true, name: true, email: true, image: true },
         },
