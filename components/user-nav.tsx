@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { signOut, useSession, signIn } from 'next-auth/react'
-import { LogOut, User, LogIn} from 'lucide-react'
+import { LogOut, User, LogIn, FileText } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -74,8 +74,30 @@ const user = session?.user
             </div>
             
             <button
+              onClick={() => {
+                router.push('/renter/damage-reports')
+                setIsOpen(false)
+              }}
+              className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <FileText className="h-4 w-4" />
+              My Damage Reports
+            </button>
+            
+            <button
+              onClick={() => {
+                router.push('/owner/damage-reports')
+                setIsOpen(false)
+              }}
+              className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <FileText className="h-4 w-4" />
+              Car Damage Reports
+            </button>
+            
+            <button
               onClick={() => signOut()}
-              className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors cursor-pointer"
+              className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors cursor-pointer border-t border-gray-100 mt-1"
             >
               <LogOut className="h-4 w-4" />
               Log out
