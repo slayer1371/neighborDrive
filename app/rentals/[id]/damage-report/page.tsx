@@ -35,9 +35,16 @@ export default function DamageReportPage() {
   const [damageStatus, setDamageStatus] = useState<"pending" | "exists" | "none">("pending");
   const [damageReportId, setDamageReportId] = useState<string | null>(null);
 
+  // Check auth status first - redirect if unauthenticated
+  useEffect(() => {
+    if (sessionStatus === "unauthenticated") {
+      router.push("/login");
+    }
+  }, [sessionStatus, router]);
+
   // Fetch rental details
   useEffect(() => {
-    if (!rentalId) return;
+    if (!rentalId || sessionStatus !== "authenticated") return;
 
     const fetchRental = async () => {
       try {
@@ -83,6 +90,11 @@ export default function DamageReportPage() {
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
       </div>
     );
+  }
+
+  // Return null while redirecting
+  if (sessionStatus === "unauthenticated") {
+    return null;
   }
 
   // Error state
@@ -133,7 +145,7 @@ export default function DamageReportPage() {
                   review it shortly.
                 </p>
                 <Button
-                  onClick={() => router.push(`/damage-reports/${damageReportId}`)}
+                  onClick={() => router.push(`/renter/damage-reports`)}
                   className="mt-4 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                 >
                   View Damage Report Details
