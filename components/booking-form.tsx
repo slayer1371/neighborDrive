@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
@@ -17,6 +18,7 @@ export function BookingForm({
   pricePerDay,
   onSuccess,
 }: BookingFormProps) {
+  const { status } = useSession();
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [loading, setLoading] = useState(false);
@@ -136,6 +138,13 @@ export function BookingForm({
           </div>
         )}
 
+        {status === 'unauthenticated' && (
+          <div className="flex gap-2 p-3 bg-amber-50 rounded-lg text-amber-700 text-sm">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>You must be logged in to make a booking</span>
+          </div>
+        )}
+
         {availability && (
           <div className="space-y-2 p-3 bg-blue-50 rounded-lg">
             <div className="flex justify-between items-center">
@@ -152,10 +161,10 @@ export function BookingForm({
 
         <Button
           onClick={handleBook}
-          disabled={!availability?.isAvailable || loading}
-          className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+          disabled={!availability?.isAvailable || loading || status === 'unauthenticated'}
+          className="w-full bg-linear-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
         >
-          {loading ? 'Confirming...' : 'Confirm Booking'}
+          {status === 'unauthenticated' ? 'Login to Book' : loading ? 'Confirming...' : 'Confirm Booking'}
         </Button>
       </div>
     </Card>

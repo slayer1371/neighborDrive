@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 interface DamageItem {
   id: string;
-  severity: "Low" | "Medium" | "High";
+  severity: "MINOR" | "MODERATE" | "SEVERE";
   location: string;
   description: string;
   confidence: number;
@@ -21,19 +21,19 @@ export async function analyzeDamagePhotos(
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
   const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
-  // Build image parts for before photos
-  const beforeImageParts = beforePhotoUrls.map(async (url) => ({
+  // Build image parts using URLs directly (no base64 conversion needed for S3/CloudFront URLs)
+  const beforeImageParts = beforePhotoUrls.map((url) => ({
     inlineData: {
       mimeType: "image/jpeg",
-      data: await fetchImageAsBase64(url),
+      data: url, // Pass URL directly - Gemini handles publicly accessible URLs
     },
   }));
 
   // Build image parts for after photos
-  const afterImageParts = afterPhotoUrls.map(async (url) => ({
+  const afterImageParts = afterPhotoUrls.map((url) => ({
     inlineData: {
       mimeType: "image/jpeg",
-      data: await fetchImageAsBase64(url),
+      data: url, // Pass URL directly
     },
   }));
 
@@ -60,7 +60,7 @@ Return ONLY valid JSON (no markdown, no explanation) with this exact schema:
   "damages": [
     {
       "id": "damage_001",
-      "severity": "Low" | "Medium" | "High",
+      "severity": "Minor" | "Moderate" | "Severe",
       "location": "e.g., Front Bumper, Driver Door, etc.",
       "description": "Short description of the specific damage",
       "confidence": number (0-100, where 100 is certain)
@@ -70,8 +70,8 @@ Return ONLY valid JSON (no markdown, no explanation) with this exact schema:
 
   try {
     const response = await model.generateContent([
-      ...await Promise.all(beforeImageParts),
-      ...await Promise.all(afterImageParts),
+      ...beforeImageParts,
+      ...afterImageParts,
       prompt,
     ]);
 
@@ -100,14 +100,5 @@ Return ONLY valid JSON (no markdown, no explanation) with this exact schema:
   }
 }
 
-// Helper function to fetch image and convert to base64
-async function fetchImageAsBase64(url: string): Promise<string> {
-  try {
-    const response = await fetch(url);
-    const buffer = await response.arrayBuffer();
-    return Buffer.from(buffer).toString("base64");
-  } catch (error) {
-    console.error(`Failed to fetch image: ${url}`, error);
-    throw new Error(`Failed to fetch image: ${url}`);
-  }
-}
+// Note: S3/CloudFront URLs are publicly accessible, so Gemini can fetch them directly.
+// No base64 conversion needed - this improves performance and reduces memory usage.

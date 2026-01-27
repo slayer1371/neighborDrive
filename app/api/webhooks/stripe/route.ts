@@ -90,7 +90,7 @@ export async function POST(req: Request) {
         data: {
           status: "COMPLETED",
           transactionId: paymentIntent.id,
-          paymentMethod: paymentIntent.payment_method?.type || "card",
+          paymentMethod: paymentIntent.payment_method?.toString() || "card",
         },
       });
 

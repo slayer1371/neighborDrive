@@ -1,10 +1,29 @@
-import { NextAuthOptions } from "next-auth"
+import { NextAuthOptions, Session } from "next-auth"
 import GithubProvider from "next-auth/providers/github"
 import GoogleProvider from "next-auth/providers/google"
 import { PrismaAdapter } from "@auth/prisma-adapter" 
 import { prisma } from "@/lib/prisma"
 import CredentialsProvider from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
+import { JWT } from "next-auth/jwt"
+
+// Extend the session type to include user ID
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id: string;
+      name?: string | null;
+      email?: string | null;
+      image?: string | null;
+    };
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    id?: string;
+  }
+}
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
@@ -64,26 +83,6 @@ export const authOptions: NextAuthOptions = {
       }
       return session;
     },
-    async redirect({ url, baseUrl, token }) {
-    if (url.startsWith(baseUrl)) return url
-    
-    // Guard: if token or id is not available, redirect to home
-    if (!token || !token.id) {
-      return `${baseUrl}/`
-    }
-
-    // Fetch user profile
-    const userProfile = await prisma.user.findUnique({
-      where: { id: token.id as string },
-      select: { name: true, phone: true, licenseNumber: true, licenseExpiry: true }
-    })
-
-    // Check if profile is complete
-    const isComplete = userProfile?.name && userProfile?.phone && 
-                       userProfile?.licenseNumber && userProfile?.licenseExpiry
-
-    return isComplete ? `${baseUrl}/` : `${baseUrl}/profile/complete-profile`
-  }
   },
   pages: {
     signIn: '/login',

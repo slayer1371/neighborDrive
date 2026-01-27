@@ -56,7 +56,7 @@ async function migrateImagesToS3() {
           });
 
           // Update database
-          await prisma.carListing.update({
+          await prisma.carImage.update({
             where: { id: image.id },
             data: { imageUrl: s3Url },
           });
