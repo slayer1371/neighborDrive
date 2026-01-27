@@ -14,6 +14,7 @@ interface PhotoUploaderProps {
   label?: string;
   description?: string;
   disabled?: boolean;
+  s3Folder?: "damage-reports" | "car-listings" | "user-profiles";
 }
 
 export function PhotoUploader({
@@ -24,6 +25,7 @@ export function PhotoUploader({
   label = "Upload Photos",
   description = "Drag and drop photos or click to select",
   disabled = false,
+  s3Folder = "car-listings",
 }: PhotoUploaderProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);

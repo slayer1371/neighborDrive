@@ -6,12 +6,18 @@ import { Card } from "@/components/ui/card";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {PhotoUploader} from "@/components/photo-uploader";
 
 export default function AddCarPage() {
     const { data: session, status } = useSession();
     const router = useRouter();
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+
+    const handlePhotosSelected = (files: File[]) => {
+        setSelectedFiles(files);
+    }
     
     const [formData, setFormData] = useState({
         make: "",
@@ -44,16 +50,43 @@ export default function AddCarPage() {
         setError(null);
 
         try {
+            // Validate at least one image is selected
+            if (selectedFiles.length === 0) {
+                setError("Please select at least one car image");
+                setLoading(false);
+                return;
+            }
+
             // Parse features and imageUrls as arrays
             const featuresArray = formData.features
                 .split(",")
                 .map(f => f.trim())
                 .filter(f => f.length > 0);
             
-            const imageUrlsArray = formData.imageUrls
-                .split(",")
-                .map(url => url.trim())
-                .filter(url => url.length > 0);
+            // const imageUrlsArray = formData.imageUrls
+            //     .split(",")
+            //     .map(url => url.trim())
+            //     .filter(url => url.length > 0);
+
+            const uploadedUrls : string[] = [];
+
+            for(const file of selectedFiles) {
+                const formdata = new FormData();
+                formdata.append("file", file);
+                formdata.append("folder", "car-listings");
+
+                const uploadres = await fetch("/api/upload", {
+                    method: "POST",
+                    body: formdata
+                });
+
+                if(!uploadres.ok) {
+                    throw new Error("Failed to upload image");
+                }
+
+                const data = await uploadres.json();
+                uploadedUrls.push(data.url);
+            }
 
             const response = await fetch("/api/add-car", {
                 method: "POST",
@@ -65,7 +98,7 @@ export default function AddCarPage() {
                     fuelType: formData.fuelType,
                     pricePerDay: formData.pricePerDay,
                     features: featuresArray,
-                    imageUrls: imageUrlsArray
+                    imageUrls: uploadedUrls.length > 0 ? uploadedUrls : [], 
                 })
             });
 
@@ -216,12 +249,17 @@ export default function AddCarPage() {
                         rows={4}
                     />
 
-                    <Input 
+                    {/* <Input 
                         name="imageUrls" 
                         placeholder="Image URLs (comma-separated)" 
                         value={formData.imageUrls} 
                         onChange={handleChange}
                         disabled={loading}
+                    /> */}
+                    <PhotoUploader 
+                        onPhotosSelected={(files: File[]) => handlePhotosSelected(files)}
+                        s3Folder="car-listings"
+                        maxFiles={5}
                     />
 
                     <Button type="submit" disabled={loading} className="w-full cursor-pointer">
