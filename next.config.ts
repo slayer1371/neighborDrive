@@ -27,6 +27,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'd21llem59l6lpf.cloudfront.net',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
 };
